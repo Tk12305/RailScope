@@ -119,7 +119,7 @@ namespace RailScope
                 // --- END: Safety Check ---
 
                 // 1. Call the service and receive the structured container object
-                response = await _railwayDataService.GetDeparturesAsync(cbStations.SelectedValue.ToString(), 20);
+                response = await _railwayDataService.GetDeparturesAsync(cbStations.SelectedValue.ToString(), 25);
 
                 // 2. Process and display the structured data
                 if (response != null && response.Departures != null && response.Departures.Count > 0)
