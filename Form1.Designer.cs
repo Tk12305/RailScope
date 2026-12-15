@@ -95,7 +95,7 @@ namespace RailScope
             txtResults.Location = new Point(163, 57);
             txtResults.Name = "txtResults";
             txtResults.ReadOnly = true;
-            txtResults.Size = new Size(1002, 630);
+            txtResults.Size = new Size(1086, 630);
             txtResults.TabIndex = 6;
             txtResults.Text = "";
             // 
@@ -106,7 +106,7 @@ namespace RailScope
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle1.BackColor = Color.FromArgb(30, 30, 40);
             dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle1.ForeColor = Color.DarkOrange;
+            dataGridViewCellStyle1.ForeColor = Color.Red;
             dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.False;
@@ -114,7 +114,7 @@ namespace RailScope
             dvgDepartures.Location = new Point(163, 105);
             dvgDepartures.Name = "dvgDepartures";
             dvgDepartures.RowHeadersWidth = 51;
-            dvgDepartures.Size = new Size(1002, 582);
+            dvgDepartures.Size = new Size(1086, 582);
             dvgDepartures.TabIndex = 0;
             // 
             // lblLastUpdated

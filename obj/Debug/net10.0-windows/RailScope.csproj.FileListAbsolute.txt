@@ -32,3 +32,4 @@ C:\Users\User\OneDrive\Documents\Code\HackRail - RailScope\RailScope\obj\Debug\n
 C:\Users\User\OneDrive\Documents\Code\HackRail - RailScope\RailScope\obj\Debug\net10.0-windows\RailScope.genruntimeconfig.cache
 C:\Users\User\OneDrive\Documents\Code\HackRail - RailScope\RailScope\obj\Debug\net10.0-windows\ref\RailScope.dll
 C:\Users\User\OneDrive\Documents\Code\HackRail - RailScope\RailScope\obj\Debug\net10.0-windows\RailScope.csproj.Up2Date
+C:\Users\User\OneDrive\Documents\Code\HackRail - RailScope\RailScope\bin\Debug\net10.0-windows\RailScope.runtimeconfig.dev.json

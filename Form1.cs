@@ -73,30 +73,119 @@ namespace RailScope
                 // Skip the header row, if it exists
                 if (dvgDepartures.Rows[i].IsNewRow) continue;
 
-                // The 'Status' column is the last column we created (index 4, if zero-based)
+                // The 'Status' column is accessed by its Name property
                 DataGridViewCell statusCell = dvgDepartures.Rows[i].Cells["Status"];
                 string statusText = statusCell.Value?.ToString() ?? string.Empty;
 
-                // Check the status text and set the foreground color (text color)
-                switch (statusText.ToLower())
+                System.Drawing.Color statusColor;
+
+                // Use ToLowerInvariant for reliable case-insensitive comparison
+                switch (statusText.ToLowerInvariant())
                 {
+                    // --- PRIORITY 1: Critical Statuses (RED/AMBER) ---
+
+                    // RED: Cancelled
                     case "cancelled":
-                        // Urgent: Red text for cancelled services
-                        statusCell.Style.ForeColor = System.Drawing.Color.Red;
+                        statusColor = System.Drawing.Color.Red;
                         break;
-                    case "no live estimate":
+
+                    // AMBER: Delayed (We check for the delay phrase first)
                     case "delayed — no estimate":
-                        // Warning: Orange/Yellow text for uncertain/delayed services
-                        statusCell.Style.ForeColor = System.Drawing.Color.OrangeRed;
+                        statusColor = System.Drawing.Color.Orange;
                         break;
+
+                    // --- PRIORITY 2: Specific States (BLUE/GREEN) ---
+
+                    // BLUE: Expected (Forecasted arrival/departure)
+                    // Note: We use the specific string from the API if possible, or the general term.
+                    case "forecast":
+                        statusColor = System.Drawing.Color.Blue;
+                        break;
+
+                    // GREEN: On Time / Actual
+                    case "departed":
+                    case "on time": // If the API explicitly reports "On Time"
+                    case "actual": // Represents a successful departure/arrival time
+                        statusColor = System.Drawing.Color.Green;
+                        break;
+
+                    // --- PRIORITY 3: Ambiguous/Unknown (GREY) ---
+
+                    // GREY: No live estimate or unknown/default status
+                    case "no live estimate":
+                    case "status unknown":
+                    case "n/a":
                     default:
-                        // Default status (Expected, Actual, etc.) stays black
-                        statusCell.Style.ForeColor = System.Drawing.Color.Black;
+                        statusColor = System.Drawing.Color.DarkGray;
                         break;
                 }
+
+                // Apply the determined color to the cell
+                statusCell.Style.ForeColor = statusColor;
             }
         }
 
+        private void ConfigureDeparturesGridView()
+        {
+            // Only configure if the grid is empty
+            if (dvgDepartures.Columns.Count > 0) return;
+
+            // Define column structure: HeaderText, DataPropertyName, Min/Preferred Width
+            var columnDefinitions = new (string HeaderText, string DataPropertyName, int MinWidth)[]
+            {
+                ("Destination", "Destination", 200),
+                ("Platform", "Platform", 90),
+                ("Scheduled", "ScheduledTime", 100),
+                ("Train", "TrainHeadcode", 80),
+                ("Operator", "TrainOperator", 180),
+                ("Status", "Status", 120),
+                ("Expected", "EstimatedTime", 100)
+            };
+
+            // --- GLOBAL STYLE SETTINGS ---
+            // 1. Cell Style (Used for all data rows)
+            DataGridViewCellStyle defaultCellStyle = new DataGridViewCellStyle();
+            defaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            defaultCellStyle.Font = new Font("Segoe UI", 9F);
+            defaultCellStyle.ForeColor = System.Drawing.Color.White;
+            // Ensure row striping works with the default style
+
+            // 2. Header Style (Applied to the DataGridView's column headers)
+            DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
+            headerStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            headerStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            headerStyle.BackColor = System.Drawing.Color.FromArgb(50, 50, 60);
+            headerStyle.ForeColor = System.Drawing.Color.Cyan;
+
+            // --- Apply Global Styles to the DataGridView ---
+            dvgDepartures.ColumnHeadersDefaultCellStyle = headerStyle;
+            dvgDepartures.DefaultCellStyle = defaultCellStyle;
+
+            // Note: Due to the environment issue, we skip explicit SelectionBackColor/ForeColor, 
+            // relying on Windows/VS default highlighting, but the structural improvements are complete.
+
+            // --- Column Creation Loop ---
+            foreach (var def in columnDefinitions)
+            {
+                DataGridViewTextBoxColumn col = new DataGridViewTextBoxColumn();
+                col.Name = def.HeaderText;
+                col.HeaderText = def.HeaderText;
+                col.DataPropertyName = def.DataPropertyName;
+
+                // Apply the default cell style to this specific column
+                col.DefaultCellStyle = defaultCellStyle;
+
+                // Use Minimum Width, and let the grid handle resizing
+                col.Width = def.MinWidth;
+                // Attempt to fit content, allowing the grid to manage overflow
+                col.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
+
+                dvgDepartures.Columns.Add(col);
+            }
+
+            // Global Grid Resizing Improvement: Allows the entire grid to auto-size upon loading
+            dvgDepartures.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+        }
 
         private async Task LoadDeparturesAsync()
         {
@@ -106,7 +195,8 @@ namespace RailScope
             lblStatus.Text = "Contacting Trainiac...";
             txtResults.Text = string.Empty;
 
-            DepartureResponse response = null;
+            DepartureResponse? response = null;
+            List<DepartureItem>? sortedDepartures = null; // Declare variable here (outside the success block)
 
             try
             {
@@ -124,88 +214,35 @@ namespace RailScope
                 // 2. Process and display the structured data
                 if (response != null && response.Departures != null && response.Departures.Count > 0)
                 {
+                    // --- FIX: Implement Chronological Sorting ---
+                    // Sort the list using the ScheduledDateTime property, earliest first.
+                    sortedDepartures = response.Departures
+                        .OrderBy(d => d.ScheduledDateTime)
+                        .ToList();
+
                     // DataGridView population code: THIS IS WHERE THE DATA APPEARS
-                    dvgDepartures.DataSource = response.Departures;
+                    dvgDepartures.DataSource = sortedDepartures; // Use the sorted list!
                     dvgDepartures.AutoGenerateColumns = false;
                     dvgDepartures.AllowUserToAddRows = false;
 
-                    // Clear existing columns before defining new ones
-                    dvgDepartures.Columns.Clear();
-
-                    // 1. Define the Destination column
-                    DataGridViewTextBoxColumn destinationCol = new DataGridViewTextBoxColumn();
-                    destinationCol.Name = "Destination";
-                    destinationCol.HeaderText = "Destination";
-                    destinationCol.DataPropertyName = "Destination"; // Maps to DepartureItem.Destination
-                    dvgDepartures.Columns.Add(destinationCol);
-                    destinationCol.Width = 180;
-
-                    // 2. Define the platformcolumn
-                    DataGridViewTextBoxColumn platformCol = new DataGridViewTextBoxColumn();
-                    platformCol.Name = "Platform";
-                    platformCol.HeaderText = "Platform";
-                    platformCol.DataPropertyName = "Platform"; // Maps to DepartureItem.Platform
-                    dvgDepartures.Columns.Add(platformCol);
-
-                    // 3. Define the Scheduled Time column
-                    DataGridViewTextBoxColumn scheduledTimeCol = new DataGridViewTextBoxColumn();
-                    scheduledTimeCol.Name = "ScheduledTime";
-                    scheduledTimeCol.HeaderText = "Scheduled";
-                    scheduledTimeCol.DataPropertyName = "ScheduledTime"; // Maps to DepartureItem.ScheduledTime
-                    dvgDepartures.Columns.Add(scheduledTimeCol);
-
-                    // 4. Define the train Headcode column
-                    DataGridViewTextBoxColumn headcodeCol = new DataGridViewTextBoxColumn();
-                    headcodeCol.Name = "TrainHeadcode";
-                    headcodeCol.HeaderText = "Train";
-                    headcodeCol.DataPropertyName = "TrainHeadcode"; // Maps to DepartureItem.TrainHeadcode
-                    dvgDepartures.Columns.Add(headcodeCol);
-                    headcodeCol.Width = 80;
-
-                    // 5. Define the TrainOperator column
-                    DataGridViewTextBoxColumn operatorCol = new DataGridViewTextBoxColumn();
-                    operatorCol.Name = "TrainOperator";
-                    operatorCol.HeaderText = "Operator";
-                    operatorCol.DataPropertyName = "TrainOperator"; // Maps to DepartureItem.TrainOperator
-                    dvgDepartures.Columns.Add(operatorCol);
-                    operatorCol.Width = 180;
-
-                    // 6. Define the Status column
-                    DataGridViewTextBoxColumn statusCol = new DataGridViewTextBoxColumn();
-                    statusCol.Name = "Status";
-                    statusCol.HeaderText = "Status";
-                    statusCol.DataPropertyName = "Status"; // Maps to DepartureItem.Status
-                    dvgDepartures.Columns.Add(statusCol);
-                    ColorCodeServiceStatus();
-
-                    // 7. Define the Estimated Time column
-                    DataGridViewTextBoxColumn estimatedTimeCol = new DataGridViewTextBoxColumn();
-                    estimatedTimeCol.Name = "EstimatedTime";
-                    estimatedTimeCol.HeaderText = "Expected";
-                    estimatedTimeCol.DataPropertyName = "EstimatedTime"; // Maps to DepartureItem.EstimatedTime
-                    dvgDepartures.Columns.Add(estimatedTimeCol);
+                    // Call the configuration method to ensure columns exist
+                    ConfigureDeparturesGridView();
 
                     // --- START: Apply Row Striping for Readability ---
-                    if (dvgDepartures.DataSource is IList departures)
+                    for (int i = 0; i < dvgDepartures.Rows.Count; i++)
                     {
-                        for (int i = 0; i < dvgDepartures.Rows.Count; i++)
+                        if (i % 2 != 0)
                         {
-                            // We check if the row index (i) is odd.
-                            // The modulo operator (%) gives the reminder after division.
-                            // If i divided by 2 has a remainder of 1, the row is odd (1, 3, 5, etc.)
-                            if (i % 2 != 0)
-                            {
-                                dvgDepartures.Rows[i].DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
-                            }
+                            dvgDepartures.Rows[i].DefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
                         }
                     }
 
                     // Timestamp display
-                    lblLastUpdated.Text = $"Data retreived at: {response.GeneratedAt}";
+                    lblLastUpdated.Text = $"Data retrieved at: {response.GeneratedAt}";
                 }
                 else
                 {
-                    // NEW: Display a dedicated message in the DataGridView if no data is found
+                    // No data found block
                     dvgDepartures.DataSource = null; // clear previous data
                     dvgDepartures.DataSource = new List<object> { "--- No departures found for this time slot ---" };
                     dvgDepartures.AutoGenerateColumns = true;
@@ -216,12 +253,9 @@ namespace RailScope
             catch (HttpRequestException ex)
             {
                 txtResults.Text = "NETWORK ERROR: Could not reach the API. Please check your internet connection.";
-                // Optionally show the technical error to the developer/user for debugging
-                // Console.WriteLine(ex.Message); 
             }
             catch (Exception ex)
             {
-                // Catch all other exceptions (API errors, parsing errors, etc.)
                 txtResults.Text = $"APPLICATION ERROR: {ex.Message}";
             }
             finally

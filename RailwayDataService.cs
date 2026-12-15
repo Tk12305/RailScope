@@ -157,11 +157,24 @@ namespace RailScope
                     estimatedTimeValue = FormatTime(atElement.GetString());
                 }
 
-                // --- MODIFIED BLOCK: Data Cleaning/Normalization ---
                 // Helper function to ensure we don't display empty strings
                 string SanitizeValue(string value)
                 {
                     return string.IsNullOrWhiteSpace(value) ? "N/A" : value;
+                }
+
+                // --- NEW: Attempt to parse the scheduled time into a DateTime object ---
+                DateTime scheduledDateTime;
+                if (DateTimeOffset.TryParse(GetString(departs, "scheduled"), CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeLocal, out DateTimeOffset parsed))
+                {
+                    // We store the local time, which is best practice for user display/sorting
+                    scheduledDateTime = parsed.LocalDateTime;
+                }
+                else
+                {
+                    // Fallback: Use the minimal date if parsing fails (Safety Check)
+                    scheduledDateTime = new DateTime(1, 1, 1);
                 }
 
                 var item = new DepartureItem
@@ -172,18 +185,21 @@ namespace RailScope
                     // Platform already has a formatting function, but we wrap it for safety
                     Platform = SanitizeValue(FormatPlatform(platform)),
 
-                    // Clean up ScheduledTime
+                    // Clean up ScheduledTime (This is the STRING displayed in the grid)
                     ScheduledTime = SanitizeValue(FormatTime(GetString(departs, "scheduled"))),
+
+                    // NEW: Store the parsed DateTime for sorting (This is the sorting key)
+                    ScheduledDateTime = scheduledDateTime,
 
                     // New Column to display train operator
                     TrainOperator = trainOperatorName,
-                    
+
                     // Clean up Train Headcode
                     TrainHeadcode = SanitizeValue(GetString(train, "headcode")),
 
                     // Status formatting handles its own missing info, but we ensure it's safe
                     Status = SanitizeValue(FormatEstimate(estimate)),
-                    
+
                     EstimatedTime = estimatedTimeValue
                 };
                 departures.Add(item);
