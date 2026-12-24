@@ -17,8 +17,8 @@ RailScope is published as a self-contained Windows application, so you do not ne
 
 Requirements:
 
-- Windows 10 or Windows 11 (64-bit).
-- Internet connection.
+- Windows 10 or Windows 11 (64-bit) - no current Linux support
+- Internet connection - Used to access the API
 
 Features
 
