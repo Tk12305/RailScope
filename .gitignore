@@ -1,0 +1,23 @@
+
+# Build output
+bin/
+obj/
+
+# Visual Studio user-specific files
+*.csproj.user
+*.suo
+*.user
+
+# Visual Studio temporary files
+.vs/
+
+# Debug symbols
+*.pdb
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
