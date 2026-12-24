@@ -6,7 +6,7 @@ RailScope uses the Trainiac API to retrieve station information and live departu
 
 Download
 
-"Download the latest RailScope release" (https://github.com/Tk12305/RailScope/releases/latest)
+Download the latest RailScope release (https://github.com/Tk12305/RailScope/releases/latest)
 
 1. Download the Windows x64 ZIP file from the latest release.
 2. Extract the ZIP file to a folder of your choice.
@@ -81,11 +81,11 @@ Source Code
 
 The source code for RailScope is available here:
 
-"GitHub Repository – Tk12305/RailScope" (https://github.com/Tk12305/RailScope)
+"RailScope GitHub Repo" (https://github.com/Tk12305/RailScope)
 
 Releases
 
-Download the latest compiled version from the "GitHub Releases page" (https://github.com/Tk12305/RailScope/releases).
+Download the latest compiled version from the Releases Page on the Repo (https://github.com/Tk12305/RailScope/releases).
 
 ---
 
