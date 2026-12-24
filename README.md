@@ -1,40 +1,93 @@
-# RailScope — Trainiac API update
+RailScope
 
-This version replaces the previous incorrect National Rail/Realtime Trains-style request with Trainiac's current v1 REST API.
+A Windows desktop application for searching UK railway stations and viewing live train departures.
 
-## What's included
-- **Search Stations** searches `GET https://api.traini.ac/v1/stations?q=...`
-- **Live Departures** requests `GET https://api.traini.ac/v1/departures/{station}?limit=10`
-- Station name or CRS code input (pre-filled with `PAD`)
-- JSON parsing, empty results, HTTP/API errors, timeout handling, and no API key or bearer token
+RailScope uses the Trainiac API to retrieve station information and live departure data in a simple Windows Forms interface.
 
-## Open in Visual Studio
-1. Extract the ZIP.
-2. Open `RailScope.slnx` (or `RailScope.csproj`) in Visual Studio.
-3. Build the project, then run it.
-4. Leave `PAD` in the station box, click **Search Stations**, then click **Live Departures**.
-5. Try `OXF`, `RDG`, or a station name such as `London Paddington`.
+Download
 
-The Trainiac API's current documented endpoint is under `/v1`. Older `/api` examples are legacy. API usage is for personal, non-commercial projects; check the provider's current terms before publishing or using it commercially.
+"Download the latest RailScope release" (https://github.com/Tk12305/RailScope/releases/latest)
 
-## Test the exact GET request before running the app
+1. Download the Windows x64 ZIP file from the latest release.
+2. Extract the ZIP file to a folder of your choice.
+3. Open the extracted folder.
+4. Run "RailScope.exe".
 
-### In a browser
-Open:
-https://api.traini.ac/v1/departures/PAD?limit=5
+RailScope is published as a self-contained Windows application, so you do not need to install .NET separately.
 
-You should see JSON containing `type`, `request`, `data`, and `generated_at`. If `data` is empty, the request may still be valid; it means no departures were returned for that query/time.
+Requirements:
 
-Station search:
-https://api.traini.ac/v1/stations?q=Paddington
+- Windows 10 or Windows 11 (64-bit).
+- Internet connection.
 
-## Security notice
-The original `Form1.cs` included a hard-coded bearer token for a different API. It has been removed from this version. If it was a real credential, revoke/rotate it with its provider. Never paste API credentials into source code or public repositories.
+Features
 
+- Station Search: Search for railway stations using their name or CRS code.
+- Station Selection: Choose from matching stations using the dropdown list.
+- Live Departures: Retrieve live departure information for the selected station.
+- Departure Information: View train services and their associated service information.
+- Service Status: View colour-coded service statuses.
+- Refresh: Retrieve updated departure information.
 
-## Fix for "No station matches were returned"
-Test these endpoints directly:
-- https://api.traini.ac/v1/stations?q=PAD
-- https://api.traini.ac/v1/stations?q=Paddington
+How to use RailScope
 
-The documented response uses `matches` and `resolves_to`. This update checks for Trainiac's documented `{ "type": "error", "error": { ... } }` response and shows its message instead of incorrectly reporting no matches. Rebuild the solution after opening the updated project.
+1. Launch "RailScope.exe".
+2. Enter a station name or CRS code into the station search box.
+3. Click Search Stations.
+4. Wait for the matching stations to appear in the dropdown box.
+5. Select your desired station from the dropdown box. This step is essential for RailScope to load the correct departures.
+6. The application will automatically retrieve departures for your selected station.
+7. Click Live Departures to refresh the departure information when needed.
+
+Important: Searching for a station alone does not select it. You must choose the correct station from the dropdown box before viewing its departures.
+
+Example stations
+
+You can try searching for these stations:
+
+Station| CRS Code
+London Paddington| PAD
+Oxford| OXF
+Reading| RDG
+
+You can search using either the station name or its CRS code.
+
+Technology
+
+RailScope is developed using:
+
+- C#
+- .NET 10
+- Windows Forms
+- Trainiac REST API
+- JSON data processing
+
+API
+
+RailScope uses the Trainiac API to retrieve railway information.
+
+Endpoints used:
+
+- Station search: "GET https://api.traini.ac/v1/stations?q=..."
+- Live departures: "GET https://api.traini.ac/v1/departures/{station}?limit=10"
+
+An internet connection is required for station searches and live departure information.
+
+API information: "Trainiac API" (https://api.traini.ac/)
+
+Please check the API provider's current terms of use before commercial use.
+
+Source Code
+
+The source code for RailScope is available here:
+
+"GitHub Repository – Tk12305/RailScope" (https://github.com/Tk12305/RailScope)
+
+Releases
+
+Download the latest compiled version from the "GitHub Releases page" (https://github.com/Tk12305/RailScope/releases).
+
+---
+
+RailScope
+A railway departure information application.
