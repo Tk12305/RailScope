@@ -4,6 +4,8 @@ A desktop application for searching UK railway stations and viewing live train d
 
 RailScope uses the Trainiac API to retrieve station information and live departure data in a simple Windows Forms interface
 
+If a Linux version is requested, then a rebuild will have to take place, as the app runs but doesn't function on Linux (Tested on Arch Linux)
+
 Download:
 
 Download the latest RailScope release at: https://github.com/Tk12305/RailScope/releases/latest
