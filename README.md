@@ -9,9 +9,9 @@ Download:
 Download the latest RailScope release at: https://github.com/Tk12305/RailScope/releases/latest
 
 1. Download the Windows x64 ZIP file from the latest release
-2. Extract the ZIP file to a folder of your choice
+2. Extract the ZIP file to a folder
 3. Open the extracted folder
-4. Run RailScope.exe
+4. Run the RailScope.exe
 
 RailScope is published as a self-contained Windows application, so you do not need to install .NET separately
 
@@ -31,11 +31,11 @@ Features:
 
 How to use RailScope:
 
-1. Launch RailScope.exe
+1. Launch the RailScope.exe
 2. Enter a station name or CRS code into the station search box
 3. Click Search Stations
 4. Wait for the matching stations to appear in the dropdown box
-5. Select your desired station from the dropdown box. This step is essential for RailScope to load the correct departures
+5. Select your desired station from the dropdown box. This is an essential step for RailScope to load the correct departures
 6. The application will automatically retrieve departures for your selected station
 7. Click Live Departures to refresh the departure information when needed
 
